@@ -4,7 +4,19 @@
 Código de pessoa: 1691353
 Matrícula: 262987
 
-Este documento reunirá os comandos de execução, os resultados observados e os links para as evidências da entrega acadêmica. Os resultados serão registrados à medida que os cenários forem executados.
+Este documento reúne os comandos executados, os resultados observados e os links das evidências da entrega acadêmica.
+
+## Resumo da entrega
+
+| Item | Resultado |
+|---|---|
+| Requisitos obrigatórios (seção 3) e opcionais (seção 4) | Todos implementados. A tabela [Requisitos da atividade](../README.md#requisitos-da-atividade) do README liga cada um ao código e ao modo de conferir |
+| Suíte E2E completa (`e2e/executar_todos.sh`) | **267 PASS, 0 FAIL** nos seis cenários, sobre a revisão final `5797541` ([detalhes](#validação-final-da-entrega)) |
+| Testes unitários e lint de arquitetura | 82 testes do pipeline OK; lint sem violações |
+| Conferência a partir de um clone novo | README e guia de execução seguidos com a FakeStore real: run agendada, reprocessamento, queda da API com retry, callbacks e alerta ([detalhes](#conferência-final-e-entrega--12)) |
+| Acesso do avaliador | Repositório público |
+
+As seções seguintes registram, em ordem cronológica, os comandos e resultados de cada issue.
 
 ## #1 — Versões e tecnologias
 
@@ -174,7 +186,7 @@ Correções aplicadas em 768dac1:
 
 ## #17 — Publicação transacional do snapshot diário
 
-Validação executada em 22 nov. 2026, com Docker 29.9.2, Docker Compose v5.6.1 e Python 3.14.7 (macOS), sobre a revisão 01ef1aa (base `main` 78ed846). O desenho está no [README da infraestrutura](../pipeline/shopbrasil_pipeline/infraestrutura/README.md#publicação-17).
+Validação executada em 22 nov. 2026, com Docker 29.9.2, Docker Compose v5.6.1 e Python 3.14.7 (macOS), sobre a revisão 01ef1aa (base `main` 78ed846). O desenho está no [README da infraestrutura](../pipeline/shopbrasil_pipeline/infraestrutura/README.md#publicação-e-histórico-17-18).
 
 Comando: `e2e/publicacao/executar.sh`. Ele sobe Airflow 3.4.0 e PostgreSQL 18.7 no projeto Compose `shopbrasil-e2e-publicacao-<timestamp>` (porta padrão 18100), com o esquema da #3 aplicado pelo `db-init`, e roda o driver [fixtures/publicar.py](../e2e/publicacao/fixtures/publicar.py) dentro do contêiner `airflow-scheduler`. O driver usa `composicao.publicar_snapshot()` com a Connection `shopbrasil_postgres` real; as leituras usam a conta de leitura. Duração observada: cerca de 36 s. Código de saída 0, 26 verificações PASS.
 
@@ -258,7 +270,7 @@ Ajustes descobertos na verificação:
 
 ## #18 — Histórico por run na transação de publicação
 
-Validação executada em 22 nov. 2026, com Docker 29.9.2, Docker Compose v5.6.1 e Python 3.14.7 (macOS), sobre a revisão eebc845 (base `integracao-backlog` c7e5d74). O desenho está no [README da infraestrutura](../pipeline/shopbrasil_pipeline/infraestrutura/README.md#histórico-por-run-18).
+Validação executada em 22 nov. 2026, com Docker 29.9.2, Docker Compose v5.6.1 e Python 3.14.7 (macOS), sobre a revisão eebc845 (base `integracao-backlog` c7e5d74). O desenho está no [README da infraestrutura](../pipeline/shopbrasil_pipeline/infraestrutura/README.md#publicação-e-histórico-17-18).
 
 Comando: `e2e/publicacao/executar.sh`, o mesmo cenário da #17, estendido com as verificações H1 a H4. `composicao.publicar_snapshot()` agora grava o histórico na mesma transação, por isso U1 a U10 também exercitam a etapa. U1 confere o histórico vazio, e U8 e U9 conferem que ele fica preservado. Duração observada: cerca de 40 s. Código de saída 0, 44 verificações PASS, 0 FAIL.
 
@@ -513,3 +525,21 @@ Em 25 nov. 2026, a simplificação da #69 foi validada sobre `main` 9b0dba2 com 
 | `e2e/executar_todos.sh` | **267 PASS, 0 FAIL**: ambiente 31, esquema 38, pipeline 77, publicacao 48, web 35, integrado 38 |
 
 Uma execução anterior da suíte, sobre uma versão intermediária da mudança, falhou em U2, U3 e U5 da publicação: a lista de categorias cadastradas devolvia só a primeira, porque o resultado do `RETURNING` era lido duas vezes. Os dados gravados não foram afetados. O código passou a ler o resultado uma vez, e o cursor falso dos testes unitários passou a esgotar o resultado como o `psycopg2`, para pegar esse tipo de erro sem o E2E.
+
+## Validação final da entrega
+
+Em 28 nov. 2026, a revisão `5797541` da branch `issue-69-simplificacao`, que inclui a simplificação da #69, o resumo deste documento e a correção de duas âncoras, foi validada com Docker 29.9.3, Docker Compose 5.7.1 e Python 3.14.7 no host. Uma verificação dos links relativos a partir do README percorreu 16 arquivos Markdown e conferiu 130 links, todos apontando para arquivos versionados e âncoras existentes.
+
+| Comando | Resultado observado |
+|---|---|
+| `python3 -m unittest discover -s pipeline/tests -t pipeline` | OK, com 4 testes pulados que dependem do Airflow |
+| `python3 -m unittest discover -s web/tests -t web` | OK, com 36 testes pulados fora do contêiner; eles rodam no cenário `web` |
+| `python3 qualidade/lint_arquitetura.py` | `OK: 48 arquivo(s) Python verificado(s), nenhuma violação de arquitetura.` |
+| `python3 -m unittest discover -s qualidade/tests` | OK |
+| `e2e/executar_todos.sh` | **267 PASS, 0 FAIL**: ambiente 31 (61 s), esquema 38 (11 s), pipeline 77 (236 s), publicacao 48 (41 s), web 35 (16 s), integrado 38 (180 s) |
+
+## Correção do cenário N7
+
+Em 28 nov. 2026, outra execução da suíte completa teve 266 verificações aprovadas e uma falha no N7 (`net::ERR_ABORTED` na troca de data). No Chromium, `fill()` já dispara `change` no campo de data. O [teste do navegador](../e2e/navegador/painel.py) disparava o evento novamente, enviando o formulário duas vezes.
+
+Após remover o segundo disparo, `e2e/executar_todos.sh web integrado` completou com **73 PASS, 0 FAIL** (Web 35, integrado 38). O N7 confirmou a troca de data, as barras e a linha com lacunas usando dados publicados pelo DAG, com zero erros no console. O lint aprovou os 48 arquivos Python.

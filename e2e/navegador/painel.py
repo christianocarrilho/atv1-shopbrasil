@@ -51,10 +51,9 @@ with sync_playwright() as p:
         "#tabela-metricas tbody tr", "rs => rs.map(r => r.cells[1].textContent.trim())")
     resultado["barras"] = pagina.evaluate(LER_GRAFICO, "grafico-barras")
 
-    # Troca de data pelo campo: o evento change envia o formulário.
+    # No campo de data, fill dispara change e o painel envia o formulário.
     with pagina.expect_navigation():
         pagina.fill("#data", data_vazia)
-        pagina.dispatch_event("#data", "change")
     resultado["vazio_url"] = pagina.url.split("?", 1)[1].split("&")[0]
     resultado["vazio_texto"] = pagina.inner_text("#estado-vazio")
     resultado["vazio_barras"] = pagina.inner_text("#barras-vazio")
