@@ -186,7 +186,7 @@ Correções aplicadas em 768dac1:
 
 ## #17 — Publicação transacional do snapshot diário
 
-Validação executada em 22 nov. 2026, com Docker 29.9.2, Docker Compose v5.6.1 e Python 3.14.7 (macOS), sobre a revisão 01ef1aa (base `main` 78ed846). O desenho está no [README da infraestrutura](../pipeline/shopbrasil_pipeline/infraestrutura/README.md#publicação-17).
+Validação executada em 22 nov. 2026, com Docker 29.9.2, Docker Compose v5.6.1 e Python 3.14.7 (macOS), sobre a revisão 01ef1aa (base `main` 78ed846). O desenho está no [README da infraestrutura](../pipeline/shopbrasil_pipeline/infraestrutura/README.md#publicação-e-histórico-17-18).
 
 Comando: `e2e/publicacao/executar.sh`. Ele sobe Airflow 3.4.0 e PostgreSQL 18.7 no projeto Compose `shopbrasil-e2e-publicacao-<timestamp>` (porta padrão 18100), com o esquema da #3 aplicado pelo `db-init`, e roda o driver [fixtures/publicar.py](../e2e/publicacao/fixtures/publicar.py) dentro do contêiner `airflow-scheduler`. O driver usa `composicao.publicar_snapshot()` com a Connection `shopbrasil_postgres` real; as leituras usam a conta de leitura. Duração observada: cerca de 36 s. Código de saída 0, 26 verificações PASS.
 
@@ -270,7 +270,7 @@ Ajustes descobertos na verificação:
 
 ## #18 — Histórico por run na transação de publicação
 
-Validação executada em 22 nov. 2026, com Docker 29.9.2, Docker Compose v5.6.1 e Python 3.14.7 (macOS), sobre a revisão eebc845 (base `integracao-backlog` c7e5d74). O desenho está no [README da infraestrutura](../pipeline/shopbrasil_pipeline/infraestrutura/README.md#histórico-por-run-18).
+Validação executada em 22 nov. 2026, com Docker 29.9.2, Docker Compose v5.6.1 e Python 3.14.7 (macOS), sobre a revisão eebc845 (base `integracao-backlog` c7e5d74). O desenho está no [README da infraestrutura](../pipeline/shopbrasil_pipeline/infraestrutura/README.md#publicação-e-histórico-17-18).
 
 Comando: `e2e/publicacao/executar.sh`, o mesmo cenário da #17, estendido com as verificações H1 a H4. `composicao.publicar_snapshot()` agora grava o histórico na mesma transação, por isso U1 a U10 também exercitam a etapa. U1 confere o histórico vazio, e U8 e U9 conferem que ele fica preservado. Duração observada: cerca de 40 s. Código de saída 0, 44 verificações PASS, 0 FAIL.
 
