@@ -11,7 +11,7 @@ Este documento reúne os comandos executados, os resultados observados e os link
 | Item | Resultado |
 |---|---|
 | Requisitos obrigatórios (seção 3) e opcionais (seção 4) | Todos implementados. A tabela [Requisitos da atividade](../README.md#requisitos-da-atividade) do README liga cada um ao código e ao modo de conferir |
-| Suíte E2E completa (`e2e/executar_todos.sh`) | **267 PASS, 0 FAIL** nos seis cenários, sobre a revisão final do pipeline ([detalhes](#simplificação-do-pipeline--69)) |
+| Suíte E2E completa (`e2e/executar_todos.sh`) | **267 PASS, 0 FAIL** nos seis cenários, sobre a revisão final `5797541` ([detalhes](#validação-final-da-entrega)) |
 | Testes unitários e lint de arquitetura | 82 testes do pipeline OK; lint sem violações |
 | Conferência a partir de um clone novo | README e guia de execução seguidos com a FakeStore real: run agendada, reprocessamento, queda da API com retry, callbacks e alerta ([detalhes](#conferência-final-e-entrega--12)) |
 | Acesso do avaliador | Repositório público |
@@ -525,3 +525,15 @@ Em 25 nov. 2026, a simplificação da #69 foi validada sobre `main` 9b0dba2 com 
 | `e2e/executar_todos.sh` | **267 PASS, 0 FAIL**: ambiente 31, esquema 38, pipeline 77, publicacao 48, web 35, integrado 38 |
 
 Uma execução anterior da suíte, sobre uma versão intermediária da mudança, falhou em U2, U3 e U5 da publicação: a lista de categorias cadastradas devolvia só a primeira, porque o resultado do `RETURNING` era lido duas vezes. Os dados gravados não foram afetados. O código passou a ler o resultado uma vez, e o cursor falso dos testes unitários passou a esgotar o resultado como o `psycopg2`, para pegar esse tipo de erro sem o E2E.
+
+## Validação final da entrega
+
+Em 28 nov. 2026, a revisão `5797541` da branch `issue-69-simplificacao`, que inclui a simplificação da #69, o resumo deste documento e a correção de duas âncoras, foi validada com Docker 29.9.3, Docker Compose 5.7.1 e Python 3.14.7 no host. Uma verificação dos links relativos a partir do README percorreu 16 arquivos Markdown e conferiu 130 links, todos apontando para arquivos versionados e âncoras existentes.
+
+| Comando | Resultado observado |
+|---|---|
+| `python3 -m unittest discover -s pipeline/tests -t pipeline` | OK, com 4 testes pulados que dependem do Airflow |
+| `python3 -m unittest discover -s web/tests -t web` | OK, com 36 testes pulados fora do contêiner; eles rodam no cenário `web` |
+| `python3 qualidade/lint_arquitetura.py` | `OK: 48 arquivo(s) Python verificado(s), nenhuma violação de arquitetura.` |
+| `python3 -m unittest discover -s qualidade/tests` | OK |
+| `e2e/executar_todos.sh` | **267 PASS, 0 FAIL**: ambiente 31 (61 s), esquema 38 (11 s), pipeline 77 (236 s), publicacao 48 (41 s), web 35 (16 s), integrado 38 (180 s) |
