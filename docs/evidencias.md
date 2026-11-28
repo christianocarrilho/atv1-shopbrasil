@@ -537,3 +537,9 @@ Em 28 nov. 2026, a revisão `5797541` da branch `issue-69-simplificacao`, que in
 | `python3 qualidade/lint_arquitetura.py` | `OK: 48 arquivo(s) Python verificado(s), nenhuma violação de arquitetura.` |
 | `python3 -m unittest discover -s qualidade/tests` | OK |
 | `e2e/executar_todos.sh` | **267 PASS, 0 FAIL**: ambiente 31 (61 s), esquema 38 (11 s), pipeline 77 (236 s), publicacao 48 (41 s), web 35 (16 s), integrado 38 (180 s) |
+
+## Correção do cenário N7
+
+Em 28 nov. 2026, outra execução da suíte completa teve 266 verificações aprovadas e uma falha no N7 (`net::ERR_ABORTED` na troca de data). No Chromium, `fill()` já dispara `change` no campo de data. O [teste do navegador](../e2e/navegador/painel.py) disparava o evento novamente, enviando o formulário duas vezes.
+
+Após remover o segundo disparo, `e2e/executar_todos.sh web integrado` completou com **73 PASS, 0 FAIL** (Web 35, integrado 38). O N7 confirmou a troca de data, as barras e a linha com lacunas usando dados publicados pelo DAG, com zero erros no console. O lint aprovou os 48 arquivos Python.
