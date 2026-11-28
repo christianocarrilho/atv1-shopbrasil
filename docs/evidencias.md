@@ -4,7 +4,19 @@
 Código de pessoa: 1691353
 Matrícula: 262987
 
-Este documento reunirá os comandos de execução, os resultados observados e os links para as evidências da entrega acadêmica. Os resultados serão registrados à medida que os cenários forem executados.
+Este documento reúne os comandos executados, os resultados observados e os links das evidências da entrega acadêmica.
+
+## Resumo da entrega
+
+| Item | Resultado |
+|---|---|
+| Requisitos obrigatórios (seção 3) e opcionais (seção 4) | Todos implementados. A tabela [Requisitos da atividade](../README.md#requisitos-da-atividade) do README liga cada um ao código e ao modo de conferir |
+| Suíte E2E completa (`e2e/executar_todos.sh`) | **267 PASS, 0 FAIL** nos seis cenários, sobre a revisão final do pipeline ([detalhes](#simplificação-do-pipeline--69)) |
+| Testes unitários e lint de arquitetura | 82 testes do pipeline OK; lint sem violações |
+| Conferência a partir de um clone novo | README e guia de execução seguidos com a FakeStore real: run agendada, reprocessamento, queda da API com retry, callbacks e alerta ([detalhes](#conferência-final-e-entrega--12)) |
+| Acesso do avaliador | Repositório público |
+
+As seções seguintes registram, em ordem cronológica, os comandos e resultados de cada issue.
 
 ## #1 — Versões e tecnologias
 
